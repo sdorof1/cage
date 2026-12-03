@@ -19,6 +19,9 @@ activities outside the scope of the running application are prevented.
 *-d*
 	Don't draw client side decorations when possible.
 
+*-C*
+	Hide the mouse cursor.
+
 *-D*
 	Enable debug logging.
 

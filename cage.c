@@ -243,6 +243,7 @@ usage(FILE *file, const char *cage)
 		"Usage: %s [OPTIONS] [--] [APPLICATION...]\n"
 		"\n"
 		" -d\t Don't draw client side decorations, when possible\n"
+		" -C\t Hide the mouse cursor\n"
 		" -D\t Enable debug logging\n"
 		" -h\t Display this help message\n"
 		" -m extend Extend the display across all connected outputs (default)\n"
@@ -259,8 +260,11 @@ static bool
 parse_args(struct cg_server *server, int argc, char *argv[])
 {
 	int c;
-	while ((c = getopt(argc, argv, "dDhm:sS:v")) != -1) {
+	while ((c = getopt(argc, argv, "CdDhm:sS:v")) != -1) {
 		switch (c) {
+		case 'C':
+			server->hide_cursor = true;
+			break;
 		case 'd':
 			server->xdg_decoration = true;
 			break;
@@ -600,7 +604,7 @@ main(int argc, char *argv[])
 			wlr_log(WLR_ERROR, "Cannot load XWayland XCursor theme");
 		}
 		struct wlr_xcursor *xcursor = wlr_xcursor_manager_get_xcursor(xcursor_manager, DEFAULT_XCURSOR, 1);
-		if (xcursor) {
+		if (xcursor && !server.hide_cursor) {
 			struct wlr_xcursor_image *image = xcursor->images[0];
 			wlr_xwayland_set_cursor(xwayland, wlr_xcursor_image_get_buffer(image), image->hotspot_x,
 						image->hotspot_y);
