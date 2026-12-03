@@ -126,6 +126,18 @@ view_unmap(struct cg_view *view)
 
 	view->wlr_surface->data = NULL;
 	view->wlr_surface = NULL;
+	bool primary_mapped = false;
+	struct cg_view *other_view;
+	wl_list_for_each (other_view, &view->server->views, link) {
+		if (other_view->primary) {
+			primary_mapped = true;
+			break;
+		}
+	}
+	if (view->primary && !primary_mapped && view->server->splash) {
+		wlr_scene_node_raise_to_top(&view->server->splash->node);
+		wlr_scene_node_set_enabled(&view->server->splash->node, true);
+	}
 }
 
 void
@@ -147,6 +159,7 @@ handle_surface_request_close(struct wl_listener *listener, void *data)
 void
 view_map(struct cg_view *view, struct wlr_surface *surface)
 {
+	view->primary = view_is_primary(view);
 	view->scene_tree = wlr_scene_subsurface_tree_create(&view->server->scene->tree, surface);
 	if (!view->scene_tree)
 		goto fail;
@@ -176,6 +189,9 @@ view_map(struct cg_view *view, struct wlr_surface *surface)
 	wl_signal_add(&view->foreign_toplevel_handle->events.request_close, &view->request_close);
 
 	seat_set_focus(view->server->seat, view);
+	if (view->primary && view->server->splash) {
+		wlr_scene_node_set_enabled(&view->server->splash->node, false);
+	}
 	return;
 
 fail:

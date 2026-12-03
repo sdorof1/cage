@@ -38,11 +38,14 @@ if is_freebsd
 endif
 
 wlroots        = dependency('wlroots-0.20', fallback: ['wlroots', 'wlroots'])
+have_xwayland = wlroots.get_variable(pkgconfig: 'have_xwayland', internal: 'have_xwayland') == 'true'
 wayland_server = dependency('wayland-server')
 xkbcommon      = dependency('xkbcommon')
+pixman         = dependency('pixman-1')
+libdrm         = dependency('libdrm')
+xcb            = dependency('xcb', required: have_xwayland)
+xcb_ewmh       = dependency('xcb-ewmh', required: have_xwayland)
 math           = cc.find_library('m')
-
-have_xwayland = wlroots.get_variable(pkgconfig: 'have_xwayland', internal: 'have_xwayland') == 'true'
 
 version = '@0@'.format(meson.project_version())
 if fs.is_dir('.git')
@@ -95,6 +98,8 @@ cage_sources = [
   'idle_inhibit_v1.c',
   'output.c',
   'seat.c',
+  'splash.c',
+  'stb_image.h',
   'view.c',
   'xdg_shell.c',
   configure_file(input: 'config.h.in',
@@ -113,6 +118,10 @@ executable(
     wayland_server,
     wlroots,
     xkbcommon,
+    pixman,
+    libdrm,
+    xcb,
+    xcb_ewmh,
     math,
   ],
   install: true,

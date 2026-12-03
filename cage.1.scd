@@ -33,6 +33,10 @@ activities outside the scope of the running application are prevented.
 *-s*
 	Allow VT switching
 
+*-S* <file>
+	Display the image in <file> until the primary application window appears.
+	Supported image formats are those supported by stb_image.
+
 *-v*
 	Show the version number and exit.
 

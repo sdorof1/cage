@@ -57,6 +57,7 @@
 #include "output.h"
 #include "seat.h"
 #include "server.h"
+#include "splash.h"
 #include "view.h"
 #include "xdg_shell.h"
 #if CAGE_HAS_XWAYLAND
@@ -247,6 +248,7 @@ usage(FILE *file, const char *cage)
 		" -m extend Extend the display across all connected outputs (default)\n"
 		" -m last Use only the last connected output\n"
 		" -s\t Allow VT switching\n"
+		" -S <file>\t Display an image until the primary application starts\n"
 		" -v\t Show the version number and exit\n"
 		"\n"
 		" Use -- when you want to pass arguments to APPLICATION\n",
@@ -257,7 +259,7 @@ static bool
 parse_args(struct cg_server *server, int argc, char *argv[])
 {
 	int c;
-	while ((c = getopt(argc, argv, "dDhm:sv")) != -1) {
+	while ((c = getopt(argc, argv, "dDhm:sS:v")) != -1) {
 		switch (c) {
 		case 'd':
 			server->xdg_decoration = true;
@@ -277,6 +279,9 @@ parse_args(struct cg_server *server, int argc, char *argv[])
 			break;
 		case 's':
 			server->allow_vt_switch = true;
+			break;
+		case 'S':
+			server->splash_path = optarg;
 			break;
 		case 'v':
 			fprintf(stdout, "Cage version " CAGE_VERSION "\n");
@@ -376,6 +381,14 @@ main(int argc, char *argv[])
 	}
 
 	server.scene_output_layout = wlr_scene_attach_output_layout(server.scene, server.output_layout);
+
+	if (server.splash_path) {
+		server.splash = splash_create(server.scene, server.splash_path);
+		if (!server.splash) {
+			ret = 1;
+			goto end;
+		}
+	}
 
 	struct wlr_compositor *compositor = wlr_compositor_create(server.wl_display, 6, server.renderer);
 	if (!compositor) {

@@ -179,8 +179,26 @@ handle_output_layout_change(struct wl_listener *listener, void *data)
 {
 	struct cg_server *server = wl_container_of(listener, server, output_layout_change);
 
+	output_update_splash(server);
 	view_position_all(server);
 	update_output_manager_config(server);
+}
+
+void
+output_update_splash(struct cg_server *server)
+{
+	if (!server->splash) {
+		return;
+	}
+
+	struct wlr_box layout_box;
+	wlr_output_layout_get_box(server->output_layout, NULL, &layout_box);
+	if (wlr_box_empty(&layout_box)) {
+		return;
+	}
+
+	wlr_scene_node_set_position(&server->splash->node, layout_box.x, layout_box.y);
+	wlr_scene_buffer_set_dest_size(server->splash, layout_box.width, layout_box.height);
 }
 
 static bool
@@ -316,6 +334,7 @@ handle_new_output(struct wl_listener *listener, void *data)
 		output_layout_add_auto(output);
 	}
 
+	output_update_splash(output->server);
 	view_position_all(output->server);
 	update_output_manager_config(output->server);
 }
